@@ -72,17 +72,80 @@ public class KubernetesMockServer extends DefaultMockServer implements Resetable
     this(new MockWebServer(), new HashMap<>(), useHttps);
   }
 
+  /**
+   * Creates a mock server backed by a new {@link MockWebServer} and a default {@link MockDispatcher}.
+   * <p>
+   * Prefer this over the constructors that take a {@link MockWebServer}. Callers don't have to reference
+   * the OkHttp type, so the same code compiles against both 6.x and 7.x of the client.
+   *
+   * @param context the serialization context for expectations
+   * @param responses the map that holds the recorded expectations
+   * @param useHttps whether the server should use HTTPS
+   */
+  public KubernetesMockServer(Context context, Map<ServerRequest, Queue<ServerResponse>> responses,
+      boolean useHttps) {
+    this(context, new MockWebServer(), responses, useHttps);
+  }
+
+  /**
+   * Creates a mock server backed by a new {@link MockWebServer} and the provided {@link Dispatcher}.
+   * <p>
+   * Prefer this over the constructors that take a {@link MockWebServer}. Callers don't have to reference
+   * the OkHttp type, so the same code compiles against both 6.x and 7.x of the client. To keep that
+   * compatibility, pass a fabric8 dispatcher such as {@link KubernetesMixedDispatcher} or
+   * {@link KubernetesCrudDispatcher} directly instead of assigning it to a variable of type {@link Dispatcher}.
+   *
+   * @param context the serialization context for expectations
+   * @param responses the map that holds the recorded expectations
+   * @param dispatcher the dispatcher that handles incoming requests
+   * @param useHttps whether the server should use HTTPS
+   */
+  public KubernetesMockServer(Context context, Map<ServerRequest, Queue<ServerResponse>> responses,
+      Dispatcher dispatcher, boolean useHttps) {
+    this(context, new MockWebServer(), responses, dispatcher, useHttps);
+  }
+
+  /**
+   * Same as {@link #KubernetesMockServer(Context, Map, Dispatcher, boolean)}, but with the {@link VersionInfo}
+   * that the {@code /version} endpoint returns.
+   *
+   * @param context the serialization context for expectations
+   * @param responses the map that holds the recorded expectations
+   * @param dispatcher the dispatcher that handles incoming requests
+   * @param useHttps whether the server should use HTTPS
+   * @param versionInfo the version information returned by the {@code /version} endpoint
+   */
+  public KubernetesMockServer(Context context, Map<ServerRequest, Queue<ServerResponse>> responses,
+      Dispatcher dispatcher, boolean useHttps, VersionInfo versionInfo) {
+    this(context, new MockWebServer(), responses, dispatcher, useHttps, versionInfo);
+  }
+
+  /**
+   * @deprecated Use {@link #KubernetesMockServer(Context, Map, boolean)} instead. The OkHttp
+   *             {@link MockWebServer} is not part of the 7.x API.
+   */
+  @Deprecated
   public KubernetesMockServer(MockWebServer server, Map<ServerRequest, Queue<ServerResponse>> responses,
       boolean useHttps) {
     this(new Context(Serialization.jsonMapper()), server, responses, useHttps);
   }
 
+  /**
+   * @deprecated Use {@link #KubernetesMockServer(Context, Map, boolean)} instead. The OkHttp
+   *             {@link MockWebServer} is not part of the 7.x API.
+   */
+  @Deprecated
   public KubernetesMockServer(Context context, MockWebServer server,
       Map<ServerRequest, Queue<ServerResponse>> responses,
       boolean useHttps) {
     this(context, server, responses, new MockDispatcher(responses), useHttps);
   }
 
+  /**
+   * @deprecated Use {@link #KubernetesMockServer(Context, Map, Dispatcher, boolean)} instead. The
+   *             OkHttp {@link MockWebServer} is not part of the 7.x API.
+   */
+  @Deprecated
   public KubernetesMockServer(Context context, MockWebServer server,
       Map<ServerRequest, Queue<ServerResponse>> responses,
       Dispatcher dispatcher, boolean useHttps) {
@@ -90,6 +153,11 @@ public class KubernetesMockServer extends DefaultMockServer implements Resetable
         new VersionInfo.Builder().withMajor("0").withMinor("0").build());
   }
 
+  /**
+   * @deprecated Use {@link #KubernetesMockServer(Context, Map, Dispatcher, boolean, VersionInfo)} instead. The
+   *             OkHttp {@link MockWebServer} is not part of the 7.x API.
+   */
+  @Deprecated
   public KubernetesMockServer(Context context, MockWebServer server,
       Map<ServerRequest, Queue<ServerResponse>> responses,
       Dispatcher dispatcher, boolean useHttps, VersionInfo versionInfo) {
