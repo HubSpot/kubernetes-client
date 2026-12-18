@@ -70,6 +70,25 @@ public class KubernetesMockServer extends DefaultMockServer implements Resetable
     this(new MockWebServer(), new HashMap<>(), useHttps);
   }
 
+  public KubernetesMockServer(Map<ServerRequest, Queue<ServerResponse>> responses, boolean useHttps) {
+    this(new MockWebServer(), responses, useHttps);
+  }
+
+  public KubernetesMockServer(Context context, Map<ServerRequest, Queue<ServerResponse>> responses,
+      boolean useHttps) {
+    this(context, new MockWebServer(), responses, useHttps);
+  }
+
+  public KubernetesMockServer(Context context, Map<ServerRequest, Queue<ServerResponse>> responses,
+      Dispatcher dispatcher, boolean useHttps) {
+    this(context, new MockWebServer(), responses, dispatcher, useHttps);
+  }
+
+  public KubernetesMockServer(Context context, Map<ServerRequest, Queue<ServerResponse>> responses,
+      Dispatcher dispatcher, boolean useHttps, VersionInfo versionInfo) {
+    this(context, new MockWebServer(), responses, dispatcher, useHttps, versionInfo);
+  }
+
   public KubernetesMockServer(MockWebServer server, Map<ServerRequest, Queue<ServerResponse>> responses,
       boolean useHttps) {
     this(new Context(Serialization.jsonMapper()), server, responses, useHttps);
